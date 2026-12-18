@@ -1,16 +1,16 @@
 # QsigntCore
 
 <div align="center">
+  <img width="250" height="250" alt="image" src="https://github.com/user-attachments/assets/5abfba0b-a3cc-42e0-b716-b6124cb682c3" />
 
   <h3>The mechanism behind every seal.</h3>
 
-  *A small core, a precise mark.*
+_A small core, a precise mark._
 
-  
-  [![Build Status](https://github.com/PenguinRev/QsigNTCore/actions/workflows/build.yml/badge.svg)](https://github.com/PenguinRev/QsigNTCore/actions/workflows/build.yml)
-  [![Release](https://img.shields.io/github/v/release/PenguinRev/QsigNTCore?color=blue)](https://github.com/PenguinRev/QsigNTCore/releases)
-  [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-  [![Platform](https://img.shields.io/badge/platform-linux%20%7C%20windows%20%7C%20x86__64%20%7C%20aarch64-lightgrey)](https://github.com/PenguinRev/QsigNTCore)
+[![Build Status](https://github.com/PenguinRev/QsigNTCore/actions/workflows/build.yml/badge.svg)](https://github.com/PenguinRev/QsigNTCore/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/PenguinRev/QsigNTCore?color=blue)](https://github.com/PenguinRev/QsigNTCore/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Platform](https://img.shields.io/badge/platform-linux%20%7C%20windows%20%7C%20x86__64%20%7C%20aarch64-lightgrey)](https://github.com/PenguinRev/QsigNTCore)
 
 </div>
 
@@ -82,12 +82,12 @@ cmake --build build-win -j
 
 ### Build Requirements
 
-| Component | Requirement |
-|---|---|
-| CMake | 3.16+ |
-| GCC | 9+ |
-| Clang | 10+ |
-| Windows Toolchain | MinGW-w64 |
+| Component           | Requirement           |
+| ------------------- | --------------------- |
+| CMake               | 3.16+                 |
+| GCC                 | 9+                    |
+| Clang               | 10+                   |
+| Windows Toolchain   | MinGW-w64             |
 | Target Architecture | 64-bit (LP64 / LLP64) |
 
 ## Installation
@@ -205,15 +205,15 @@ qsignt_destroy(sg);
 
 ### ABI Contract
 
-| Rule | Description |
-|---|---|
-| Output Buffers | 由调用方分配和管理 |
-| Buffer Overflow | 返回 `QSIGNT_ERR_BUFFER_TOO_SMALL`，对应 `len` 设置为所需容量（含 NUL） |
-| Optional Output | `qsignt_buf` 使用 `ptr = NULL` 且 `cap = 0` 时跳过该输出段 |
-| Error Text | 写入调用方提供的缓冲区，始终保证 NUL 结尾，包括发生截断时 |
-| Thread Model | 单个 signer 内部串行化；跨 signer 的并发组织由宿主管理 |
+| Rule            | Description                                                                 |
+| --------------- | --------------------------------------------------------------------------- |
+| Output Buffers  | 由调用方分配和管理                                                          |
+| Buffer Overflow | 返回 `QSIGNT_ERR_BUFFER_TOO_SMALL`，对应 `len` 设置为所需容量（含 NUL）     |
+| Optional Output | `qsignt_buf` 使用 `ptr = NULL` 且 `cap = 0` 时跳过该输出段                  |
+| Error Text      | 写入调用方提供的缓冲区，始终保证 NUL 结尾，包括发生截断时                   |
+| Thread Model    | 单个 signer 内部串行化；跨 signer 的并发组织由宿主管理                      |
 | Signer Lifetime | `qsignt_destroy` 释放 signer 的宿主状态；已加载的原生组件保持至宿主进程结束 |
-| Pointer Layout | 上下文布局采用 8 字节指针 |
+| Pointer Layout  | 上下文布局采用 8 字节指针                                                   |
 
 `qsignt_hex_decode` 与既有实现保持一致：
 
@@ -273,18 +273,18 @@ RTLD_GLOBAL
 
 ### Manifest
 
-| Field | Required | Description |
-|---|---|---|
-| `name` | No | 档案标识，用于错误信息及 `qsignt_manifest_name` |
-| `platform` | No | `Linux` 或 `Windows`，默认 `Linux` |
-| `version` | No | 版本标识，例如 `3.2.35-54395` |
-| `wrapper` | No | 原生组件文件名，默认 `wrapper.node` |
-| `offset` | **Yes** | 签名函数 VA |
-| `init` | No | 上下文初始化函数 VA |
-| `sign_bytes` | No | 预期签名长度，仅作参考 |
-| `qua` | No | 版本标识，启用 `send_extra` 时注入 init |
-| `extra` | No | 兜底用的 extra 十六进制串 |
-| `verified` | No | 实际验证状态标记 |
+| Field        | Required | Description                                     |
+| ------------ | -------- | ----------------------------------------------- |
+| `name`       | No       | 档案标识，用于错误信息及 `qsignt_manifest_name` |
+| `platform`   | No       | `Linux` 或 `Windows`，默认 `Linux`              |
+| `version`    | No       | 版本标识，例如 `3.2.35-54395`                   |
+| `wrapper`    | No       | 原生组件文件名，默认 `wrapper.node`             |
+| `offset`     | **Yes**  | 签名函数 VA                                     |
+| `init`       | No       | 上下文初始化函数 VA                             |
+| `sign_bytes` | No       | 预期签名长度，仅作参考                          |
+| `qua`        | No       | 版本标识，启用 `send_extra` 时注入 init         |
+| `extra`      | No       | 兜底用的 extra 十六进制串                       |
+| `verified`   | No       | 实际验证状态标记                                |
 
 ### Address Reference
 
@@ -302,5 +302,4 @@ MIT License。
 
 ---
 
-*Every mark tells a story. Every seal has a mechanism.*
-
+_Every mark tells a story. Every seal has a mechanism._
