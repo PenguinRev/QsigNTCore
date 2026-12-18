@@ -1,0 +1,17 @@
+build/
+build-*/
+*.o
+*.a
+*.so
+*.so.*
+*.dylib
+*.dll
+*.lib
+*.exp
+*.pdb
+*.node
+__pycache__/
+.vs/
+stage/
+dist/
+stage-shared/

@@ -1,0 +1,96 @@
+name: build
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') && !contains(github.event.head_commit.message, '[ci skip]') && !contains(github.event.pull_request.title, '[skip ci]') && !contains(github.event.pull_request.title, '[ci skip]') }}
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shared: [OFF, ON]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装依赖
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq cmake build-essential
+
+      - name: 配置
+        run: >-
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          -DQSIGNTCORE_BUILD_SHARED=${{ matrix.shared }}
+
+      - name: 构建
+        run: cmake --build build -j$(nproc)
+
+      - name: 测试
+        run: ctest --test-dir build --output-on-failure
+
+  windows:
+    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') && !contains(github.event.head_commit.message, '[ci skip]') && !contains(github.event.pull_request.title, '[skip ci]') && !contains(github.event.pull_request.title, '[ci skip]') }}
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shared: [OFF, ON]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装依赖
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq cmake g++-mingw-w64-x86-64 g++-mingw-w64-x86-64-posix
+
+      - name: 配置
+        run: >-
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-mingw64.cmake
+          -DQSIGNTCORE_BUILD_SHARED=${{ matrix.shared }}
+          -DQSIGNTCORE_BUILD_TESTS=OFF
+
+      - name: 构建
+        run: cmake --build build -j$(nproc)
+
+      - name: 检查导出符号
+        if: matrix.shared == 'ON'
+        run: |
+          file build/libqsigntcore.dll
+          x86_64-w64-mingw32-objdump -p build/libqsigntcore.dll \
+            | grep -E "qsignt_create|qq_magic_napi_register"
+
+  aarch64:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装依赖
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq cmake build-essential g++-aarch64-linux-gnu
+
+      - name: 配置
+        run: >-
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=aarch64
+          -DCMAKE_CXX_COMPILER=aarch64-linux-gnu-g++
+          -DQSIGNTCORE_BUILD_TESTS=OFF
+
+      - name: 构建
+        run: cmake --build build -j$(nproc)
+
+      - name: 冒烟检查
+        run: file build/libqsigntcore.a

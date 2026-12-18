@@ -1,0 +1,83 @@
+name: Bug 反馈
+description: 构建失败、加载原生组件失败、签名调用异常、ABI 行为不符合预期
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请贴出宿主侧的日志与错误码/错误文本。
+        wrapper.node、完整请求体、uin、guid 等敏感内容请先脱敏。
+
+  - type: input
+    id: env
+    attributes:
+      label: 运行环境
+      description: 操作系统、架构、编译器版本、libc 版本
+      placeholder: Windows 11 x64 / MinGW-w64 GCC 16.2.0
+    validations:
+      required: true
+
+  - type: input
+    id: core
+    attributes:
+      label: qsigntcore 版本
+      description: tag、commit 或 qsignt_core_version() 的返回
+      placeholder: v1.1.0 / cd2fe4f
+    validations:
+      required: true
+
+  - type: dropdown
+    id: variant
+    attributes:
+      label: 库形态
+      options:
+        - 静态库
+        - 共享库
+        - add_subdirectory / 子模块
+        - find_package 安装包
+    validations:
+      required: true
+
+  - type: input
+    id: native
+    attributes:
+      label: 原生组件版本与 manifest
+      description: wrapper.node 对应的客户端版本；offset/init 与 manifest 中的值一致
+      placeholder: 3.2.35-54395 / offset=0x6856284 init=0x6850DD5
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: 最小复现
+      description: C/C++ 调用代码或 CMake 链接片段；只保留复现所需部分
+      render: cpp
+    validations:
+      required: true
+
+  - type: textarea
+    id: observed
+    attributes:
+      label: 实际结果
+      description: 返回码、err 缓冲区内容、宿主日志；共享库请注明加载方式（DT_NEEDED / dlopen RTLD_GLOBAL / RTLD_LOCAL）
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为
+      description: 你预期返回什么，实际返回了什么
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: 其他线索
+      description: 换过别的 wrapper.node 是否正常、是否只在某个 command 上出错、是否跨 CRT（MinGW DLL + MSVC 宿主）
+    validations:
+      required: false
