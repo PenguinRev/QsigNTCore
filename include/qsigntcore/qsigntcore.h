@@ -12,7 +12,7 @@
 extern "C" {
 #endif
 
-#define QSIGNTCORE_ABI_VERSION 1
+#define QSIGNTCORE_ABI_VERSION 2
 
 /* 单段输出的最大十六进制长度：0x100 字节 -> 512 字符。 */
 #define QSIGNTCORE_MAX_HEX_LEN 512
@@ -80,9 +80,17 @@ QSIGNTCORE_API int qsignt_self_test(qsignt_signer *s, size_t *sign_bytes,
  * 签名调用。data/len 为原始字节（非十六进制）。
  * 输出缓冲区均可为 NULL（表示不需要该段）；ptr 为 NULL 且 cap 为 0 时跳过该段。
  * 某段容量不足时返回 QSIGNT_ERR_BUFFER_TOO_SMALL，并把该段的 len 设为所需容量。
+ *
+ * qua / uin 覆盖上下文（ABI 2 起）：
+ *   qua == NULL  使用 manifest 的 qua（默认行为）
+ *   qua == ""    显式空串，不注入 QUA，extra 恒为空
+ *   qua != NULL  用该串注入，extra 由 sign 自己产出
+ *   uin == NULL 或 ""  使用 "0"
+ * 两者都只在 send_extra 打开时进入上下文；send_extra 关闭时一律按空 QUA 计算。
  */
 QSIGNTCORE_API int qsignt_sign(qsignt_signer *s, const char *command, int seq,
                                const unsigned char *data, size_t len,
+                               const char *qua, const char *uin,
                                qsignt_buf *sign_out, qsignt_buf *token_out,
                                qsignt_buf *extra_out);
 

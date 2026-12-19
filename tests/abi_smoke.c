@@ -17,7 +17,7 @@ static int failures = 0;
 int main(void) {
     const char *ver = qsignt_core_version();
     CHECK(ver != NULL && ver[0] != '\0', "core version");
-    CHECK(QSIGNTCORE_ABI_VERSION == 1, "abi version macro");
+    CHECK(QSIGNTCORE_ABI_VERSION == 2, "abi version macro");
     CHECK(QSIGNTCORE_MAX_HEX_LEN == 512, "max hex len");
 
     qsignt_options opt;

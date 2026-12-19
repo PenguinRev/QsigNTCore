@@ -314,6 +314,7 @@ public:
     }
 
     void sign(const std::string &cmd, int seq, const std::vector<uint8_t> &src,
+              const char *qua_override, const char *uin_override,
               std::string *signOut, std::string *extraOut, std::string *tokenOut) {
         unsigned char out[BUF_SIZE];
         memset(out, 0, BUF_SIZE);
@@ -324,8 +325,18 @@ public:
 
         static const char *kEmpty = "";
         const char *p_cmd = cmd.c_str();
-        const char *p_qua = (send_extra && !m.qua.empty()) ? m.qua.c_str() : kEmpty;
-        const char *p_uin = "0";
+
+        // qua_override 三态：NULL = 不覆盖，用 manifest；"" = 显式空串；其余 = 用该串。
+        // 只有 send_extra 打开时 QUA 才进上下文，关闭时一律按空 QUA 计算。
+        const char *eff_qua = kEmpty;
+        if (send_extra) {
+            if (qua_override)
+                eff_qua = qua_override;
+            else if (!m.qua.empty())
+                eff_qua = m.qua.c_str();
+        }
+        const char *p_qua = eff_qua;
+        const char *p_uin = (uin_override && uin_override[0]) ? uin_override : "0";
         unsigned char ctx[BUF_SIZE];
         memset(ctx, 0, BUF_SIZE);
         memcpy(ctx + 0x00, &p_cmd, sizeof p_cmd);
@@ -350,12 +361,13 @@ public:
         *tokenOut = hex(out + TOKEN_DATA, tl);
 
         // 没有 init 的旧版本上，sign 不会自己产出 extra，只能按 protobuf field 2 手工拼。
+        // 拼的是当次生效的 QUA，不是 manifest 的 —— 否则哈希与 extra 会不同源。
         if (send_extra && extraOut->empty()) {
-            if (!m.qua.empty()) {
+            if (eff_qua[0] != '\0') {
                 std::string raw;
                 raw.push_back((char)0x12);
-                raw.push_back((char)(unsigned char)m.qua.size());
-                raw += m.qua;
+                raw.push_back((char)(unsigned char)strlen(eff_qua));
+                raw += eff_qua;
                 *extraOut = hex((const uint8_t *)raw.data(), raw.size());
             } else if (!m.extra.empty()) {
                 *extraOut = upper(m.extra);
@@ -504,7 +516,7 @@ QSIGNTCORE_API int qsignt_self_test(qsignt_signer *s, size_t *sign_bytes,
     std::string so, eo, to;
     try {
         const std::vector<uint8_t> probe = {0x00};
-        s->signer.sign("wtlogin.login", 1, probe, &so, &eo, &to);
+        s->signer.sign("wtlogin.login", 1, probe, nullptr, nullptr, &so, &eo, &to);
     } catch (const std::exception &e) {
         set_error(err, errcap, std::string("自检异常: ") + e.what());
         return QSIGNT_ERR_INTERNAL;
@@ -529,6 +541,7 @@ QSIGNTCORE_API int qsignt_self_test(qsignt_signer *s, size_t *sign_bytes,
 
 QSIGNTCORE_API int qsignt_sign(qsignt_signer *s, const char *command, int seq,
                                const unsigned char *data, size_t len,
+                               const char *qua, const char *uin,
                                qsignt_buf *sign_out, qsignt_buf *token_out,
                                qsignt_buf *extra_out) {
     if (!s || !command) {
@@ -543,7 +556,7 @@ QSIGNTCORE_API int qsignt_sign(qsignt_signer *s, const char *command, int seq,
         std::vector<uint8_t> src;
         if (len)
             src.assign(data, data + len);
-        s->signer.sign(command, seq, src, &so, &eo, &to);
+        s->signer.sign(command, seq, src, qua, uin, &so, &eo, &to);
     } catch (...) {
         return QSIGNT_ERR_INTERNAL;
     }

@@ -54,8 +54,11 @@ public:
         return true;
     }
 
+    // qua / uin 为上下文覆盖值：nullptr = 用 manifest 的 qua / "0"。
+    // 传 "" 表示显式空串（不注入 QUA，extra 恒为空）。
     bool sign(const std::string &command, int seq, const std::vector<uint8_t> &data,
               std::string *sign_out, std::string *extra_out, std::string *token_out,
+              const char *qua = nullptr, const char *uin = nullptr,
               std::string *err = nullptr) {
         if (!h_) {
             if (err)
@@ -76,7 +79,7 @@ public:
         qsignt_buf e{ebuf.data(), ebuf.size(), 0};
 
         const unsigned char *p = data.empty() ? nullptr : data.data();
-        int rc = qsignt_sign(h_, command.c_str(), seq, p, data.size(), &s, &t, &e);
+        int rc = qsignt_sign(h_, command.c_str(), seq, p, data.size(), qua, uin, &s, &t, &e);
         if (rc != QSIGNT_OK) {
             if (err)
                 err->assign(rc == QSIGNT_ERR_BUFFER_TOO_SMALL ? "输出缓冲区不足" : "签名调用失败");

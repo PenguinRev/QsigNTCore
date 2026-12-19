@@ -195,6 +195,8 @@ int rc = qsignt_sign(
     1,
     NULL,
     0,
+    NULL,   /* qua：NULL = 用 manifest 的 qua */
+    NULL,   /* uin：NULL = "0" */
     &s,
     &t,
     &e
@@ -214,6 +216,23 @@ qsignt_destroy(sg);
 | Thread Model    | 单个 signer 内部串行化；跨 signer 的并发组织由宿主管理                      |
 | Signer Lifetime | `qsignt_destroy` 释放 signer 的宿主状态；已加载的原生组件保持至宿主进程结束 |
 | Pointer Layout  | 上下文布局采用 8 字节指针                                                   |
+| Context Override | `qua` / `uin` 可覆盖上下文；`qua == NULL` 用 manifest，`""` 为显式空串        |
+
+### Context Override
+
+`qsignt_sign` 的 `qua` / `uin` 只在 `send_extra` 打开时进入上下文：
+
+| 取值 | 含义 |
+| --- | --- |
+| `qua == NULL` | 使用 manifest 的 `qua` |
+| `qua == ""` | 显式空串，不注入 QUA，`extra` 恒为空 |
+| `qua != NULL` | 用该串注入，`extra` 由 `sign` 自己产出 |
+| `uin == NULL` 或 `""` | 使用 `"0"` |
+
+`extra` 的兜底拼装（`0x12 | len | QUA`）用的是**当次生效的** QUA，
+不是 manifest 的 —— 否则哈希与 extra 会不同源。
+
+ABI 2 起 `qsignt_sign` 多了这两个参数，旧调用方需要同步。
 
 `qsignt_hex_decode` 与既有实现保持一致：
 
